@@ -1,0 +1,125 @@
+.header {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-sticky);
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--space-xs);
+  height: var(--topbar-height);
+  padding: 0 var(--space-md) 0 var(--space-sm);
+  border-bottom: 1px solid var(--border-subtle);
+  background: color-mix(in oklch, var(--bg-canvas) 88%, transparent);
+  backdrop-filter: blur(12px);
+
+  @media (min-width: 768px) {
+    padding: 0 var(--space-lg) 0 var(--space-md);
+  }
+}
+
+.toggle {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border: none;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--bg-hover);
+    color: var(--text-primary);
+  }
+}
+
+.mobileOnly {
+  @media (min-width: 768px) {
+    display: none;
+  }
+}
+
+.desktopOnly {
+  @media (max-width: 767px) {
+    display: none;
+  }
+}
+
+.breadcrumbs {
+  flex: 1;
+  min-width: 0;
+
+  ol {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    list-style: none;
+  }
+}
+
+.crumb {
+  min-width: 0;
+}
+
+/* Last crumb shrinks first; on phones only the current page is shown. */
+.current {
+  flex-shrink: 1;
+}
+
+.ancestor {
+  flex-shrink: 2;
+
+  @media (max-width: 767px) {
+    display: none;
+  }
+}
+
+.crumbLink {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  height: 1.75rem;
+  padding: 0 var(--space-xs);
+  border-radius: var(--radius-md);
+  color: var(--text-secondary);
+
+  svg {
+    flex-shrink: 0;
+  }
+
+  a&:hover {
+    background: var(--bg-hover);
+    color: var(--text-primary);
+  }
+
+  &[aria-current="page"] {
+    color: var(--text-primary);
+    font-weight: var(--font-medium);
+  }
+}
+
+.crumbLabel {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.separator {
+  display: flex;
+  flex-shrink: 0;
+  color: var(--text-tertiary);
+
+  @media (max-width: 767px) {
+    display: none;
+  }
+}
+
+.actions {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--space-xs);
+}

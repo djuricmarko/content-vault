@@ -1,39 +1,22 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
-import { getProfile } from "@/actions/updateProfile";
+import { AuthCard } from "@/components/auth-card";
+import { getViewer } from "@/lib/data/profile";
 import { CompleteProfileForm } from "./complete-profile-form";
-import styles from "./complete-profile.module.css";
 
-export const metadata = {
-  title: "Complete Your Profile — Content Vault",
-  description: "Enter your details to get started with Content Vault.",
+export const metadata: Metadata = {
+  title: "Set up your profile",
 };
 
 export default async function CompleteProfilePage() {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const viewer = await getViewer();
 
-  if (!user) {
-    redirect("/");
-  }
-
-  const profile = await getProfile(user.id);
-
-  if (profile) {
-    redirect("/dashboard");
-  }
+  if (!viewer) redirect("/");
+  if (viewer.hasProfile) redirect("/dashboard");
 
   return (
-    <div className={styles.container}>
-      <div className={styles.panel}>
-        <div className={styles.formContainer}>
-          <h1 className={styles.title}>Complete your profile</h1>
-          <p className={styles.subtitle}>
-            Please enter your details to get started with your content vault.
-          </p>
-          <CompleteProfileForm />
-        </div>
-      </div>
-    </div>
+    <AuthCard title="What should we call you?" description="Your name appears in the sidebar and on your account.">
+      <CompleteProfileForm email={viewer.email} />
+    </AuthCard>
   );
 }

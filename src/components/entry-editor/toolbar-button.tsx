@@ -1,42 +1,46 @@
-'use client';
+"use client";
 
-import type { ReactNode } from 'react';
-import { Tooltip } from '@base-ui/react/tooltip';
-import { Toolbar } from '@base-ui/react/toolbar';
-import styles from './entry-editor.module.css';
+import type { ReactNode } from "react";
+import { Toolbar } from "@base-ui/react/toolbar";
+import { Tooltip } from "@base-ui/react/tooltip";
+import styles from "./entry-editor.module.css";
 
-interface ToolbarButtonProps {
-  value?: string;
-  'aria-label': string;
+interface Props {
+  label: string;
+  shortcut?: string;
   onClick: () => void;
+  isActive?: boolean;
   disabled?: boolean;
   className?: string;
   children: ReactNode;
-  tooltip: string;
 }
 
-export function ToolbarButton({
-  tooltip,
-  children,
-  className,
-  ...buttonProps
-}: ToolbarButtonProps) {
+/** Must render inside a Tooltip.Provider (one per toolbar, so tooltips open instantly after the first). */
+export function ToolbarButton({ label, shortcut, onClick, isActive, disabled, className, children }: Props) {
   return (
-    <Tooltip.Provider delay={100}>
-      <Tooltip.Root>
-        <Tooltip.Trigger
-          render={<Toolbar.Button className={className} {...buttonProps} />}
-        >
-          {children}
-        </Tooltip.Trigger>
-        <Tooltip.Portal>
-          <Tooltip.Positioner sideOffset={6}>
-            <Tooltip.Popup className={styles.tooltip}>
-              {tooltip}
-            </Tooltip.Popup>
-          </Tooltip.Positioner>
-        </Tooltip.Portal>
-      </Tooltip.Root>
-    </Tooltip.Provider>
+    <Tooltip.Root>
+      <Tooltip.Trigger
+        render={
+          <Toolbar.Button
+            className={`${styles.toolButton} ${className ?? ""}`}
+            aria-label={label}
+            aria-pressed={isActive}
+            data-active={isActive || undefined}
+            disabled={disabled}
+            onClick={onClick}
+          />
+        }
+      >
+        {children}
+      </Tooltip.Trigger>
+      <Tooltip.Portal>
+        <Tooltip.Positioner sideOffset={6} className={styles.tooltipPositioner}>
+          <Tooltip.Popup className={styles.tooltip}>
+            {label}
+            {shortcut && <span className={styles.tooltipShortcut}>{shortcut}</span>}
+          </Tooltip.Popup>
+        </Tooltip.Positioner>
+      </Tooltip.Portal>
+    </Tooltip.Root>
   );
 }

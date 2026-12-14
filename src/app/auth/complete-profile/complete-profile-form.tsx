@@ -1,54 +1,55 @@
 "use client";
 
 import { useActionState } from "react";
-import { Input } from "@/components/input";
+import { useRouter } from "next/navigation";
 import { updateProfile } from "@/actions/updateProfile";
 import { Button } from "@/components/button";
-import styles from "./complete-profile.module.css";
+import { Field } from "@/components/field";
+import { Input } from "@/components/input";
+import { PROFILE_NAME_MAX_LENGTH } from "@/lib/validation";
+import styles from "./complete-profile-form.module.css";
 
 interface FormState {
   success: boolean;
   error?: string;
 }
 
-const initialState: FormState = {
-  success: false,
-};
+export function CompleteProfileForm({ email }: { email: string }) {
+  const router = useRouter();
 
-export function CompleteProfileForm() {
-  const [state, formAction, isPending] = useActionState<FormState, FormData>(
-    updateProfile,
-    initialState
-  );
-
-  if (state.success) {
-    return (
-      <div className={styles.success}>
-        Profile saved! Redirecting to dashboard...
-      </div>
-    );
+  async function submit(prevState: FormState, formData: FormData): Promise<FormState> {
+    const result = await updateProfile(prevState, formData);
+    if (result.success) router.replace("/dashboard");
+    return result;
   }
 
+  const [state, formAction, isPending] = useActionState(submit, { success: false });
+
   return (
-    <form action={formAction} className={styles.inputGroup}>
+    <form action={formAction} className={styles.form}>
       <div className={styles.row}>
-        <div className={styles.field}>
-          <label htmlFor="name" className={styles.label}>
-            Name
-          </label>
-          <Input id="name" name="name" type="text" required />
-        </div>
-        <div className={styles.field}>
-          <label htmlFor="surname" className={styles.label}>
-            Surname
-          </label>
-          <Input id="surname" name="surname" type="text" required />
-        </div>
+        <Field id="first-name" label="First name">
+          <Input
+            id="first-name"
+            name="name"
+            autoComplete="given-name"
+            maxLength={PROFILE_NAME_MAX_LENGTH}
+            required
+          />
+        </Field>
+        <Field id="last-name" label="Last name">
+          <Input id="last-name" name="surname" autoComplete="family-name" maxLength={PROFILE_NAME_MAX_LENGTH} required />
+        </Field>
       </div>
-      <Button type="submit" disabled={isPending}>
-        {isPending ? "Saving..." : "Continue"}
+      {state.error && (
+        <p className={styles.error} role="alert">
+          {state.error}
+        </p>
+      )}
+      <Button type="submit" className={styles.submit} disabled={isPending || state.success}>
+        {isPending || state.success ? "Setting things up…" : "Continue"}
       </Button>
-      {state.error && <p className={styles.error}>{state.error}</p>}
+      <p className={styles.footnote}>Signed in as {email}</p>
     </form>
   );
 }

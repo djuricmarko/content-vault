@@ -1,173 +1,74 @@
 .trigger {
-  cursor: pointer;
-  display: flex;
+  display: inline-flex;
+  flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  width: var(--space-2xl);
-  height: var(--space-2xl);
-  margin: 0;
-  outline: 0;
-  border: 1px solid var(--border-primary);
-  border-radius: var(--radius-sm);
-  background-color: transparent;
-  color: var(--color-text);
-  flex-shrink: 0;
-  -webkit-user-select: none;
-  user-select: none;
+  gap: var(--space-2xs);
+  height: 2.25rem;
+  padding: 0 var(--space-sm);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
 
-  &:hover {
-    background-color: var(--bg-hover);
-  }
-
+  &:hover,
   &[data-popup-open] {
-    background-color: var(--bg-hover);
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--border-primary);
-    outline-offset: -1px;
+    background: var(--bg-hover);
   }
 }
 
-.triggerValue {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.chevron {
+  color: var(--text-tertiary);
+}
+
+.positioner {
+  z-index: var(--z-popover);
 }
 
 .popup {
-  border-radius: var(--radius-sm);
-  background-color: var(--color-bg);
-  background-clip: padding-box;
-  color: var(--color-text);
-  transition: transform 150ms, opacity 150ms;
-  border: 1px solid var(--border-primary);
+  padding: var(--space-sm);
+  border-radius: var(--radius-lg);
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow-md);
+  outline: none;
+  transition:
+    opacity var(--duration-fast) ease,
+    scale var(--duration-fast) var(--ease-out);
 
   &[data-starting-style],
   &[data-ending-style] {
     opacity: 0;
-    transform: scale(0.9);
-  }
-
-  &[data-side="none"] {
-    transition: none;
-    transform: none;
-    opacity: 1;
-  }
-
-  @media (prefers-color-scheme: light) {
-    outline: 1px solid var(--color-bg);
-    box-shadow: var(--shadow-dropdown);
-  }
-
-  @media (prefers-color-scheme: dark) {
-    outline: 1px solid var(--color-bg);
+    scale: 0.97;
   }
 }
 
-.list {
-  position: relative;
-  padding-block: var(--space-xs);
-  overflow-y: auto;
-  max-height: var(--available-height, 300px);
-  scroll-padding-block: var(--space-lg);
-}
-
-.item {
-  outline: 0;
-  font-size: var(--text-sm);
-  line-height: var(--leading-normal);
-  padding-block: var(--space-sm);
-  padding-left: var(--space-sm);
-  padding-right: var(--space-md);
+.grid {
   display: grid;
-  gap: var(--space-sm);
-  align-items: center;
-  grid-template-columns: var(--text-xs) 1fr;
-  cursor: default;
-  -webkit-user-select: none;
-  user-select: none;
-
-  @media (pointer: coarse) {
-    padding-block: var(--space-sm);
-    font-size: var(--text-base);
-  }
-
-  &[data-side="none"] {
-    font-size: var(--text-base);
-    padding-right: var(--space-3xl);
-  }
-
-  &[data-highlighted] {
-    z-index: 0;
-    position: relative;
-    color: var(--color-text);
-  }
-
-  &[data-highlighted]::before {
-    content: "";
-    z-index: -1;
-    position: absolute;
-    inset-block: 0;
-    inset-inline: var(--space-xs);
-    border-radius: var(--radius-sm);
-    background-color: var(--bg-hover);
-  }
+  grid-template-columns: repeat(6, 2rem);
+  gap: var(--space-2xs);
 }
 
-.itemIndicator {
-  grid-column-start: 1;
-}
-
-.itemIndicatorIcon {
-  display: block;
-  width: 0.75rem;
-  height: 0.75rem;
-}
-
-.itemText {
-  grid-column-start: 2;
-  display: flex;
-  align-items: center;
-  gap: var(--space-sm);
-}
-
-.scrollArrow {
-  width: 100%;
-  background: var(--color-bg-panel);
-  z-index: 1;
-  text-align: center;
-  cursor: default;
-  border-radius: var(--radius-sm);
-  height: var(--space-md);
-  font-size: var(--text-xs);
+.option {
   display: flex;
   align-items: center;
   justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border: none;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
 
-  &::before {
-    content: "";
-    position: absolute;
-    width: 100%;
-    height: 100%;
-    left: 0;
+  &:hover {
+    background: var(--bg-hover);
+    color: var(--text-primary);
   }
 
-  &[data-direction="up"] {
-    &[data-side="none"] {
-      &::before {
-        top: -100%;
-      }
-    }
-  }
-
-  &[data-direction="down"] {
-    bottom: 0;
-
-    &[data-side="none"] {
-      &::before {
-        bottom: -100%;
-      }
-    }
+  &[aria-checked="true"] {
+    background: var(--accent-subtle);
+    color: var(--accent-text);
   }
 }

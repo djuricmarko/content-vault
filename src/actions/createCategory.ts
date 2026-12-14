@@ -1,58 +1,58 @@
-'use server';
+"use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
-import { z } from 'zod';
-import { categories } from "@/lib/drizzle/schema";
+import { z } from "zod";
 import { getAuthenticatedUser } from "@/lib/auth";
+import { CATEGORY_ICON_NAMES } from "@/lib/category-icons";
 import { db } from "@/lib/drizzle/drizzle";
+import { isUniqueViolation } from "@/lib/drizzle/errors";
+import { categories } from "@/lib/drizzle/schema";
+import { CATEGORY_NAME_MAX_LENGTH } from "@/lib/validation";
 
-interface FormState {
-  success: boolean,
+interface CategoryFormState {
+  success: boolean;
   error?: string;
+  categoryId?: string;
 }
 
 const categorySchema = z.object({
-  name: z.string().min(1, { error: 'Category name is required' }).max(30),
-  icon: z.string().min(1).max(30).default("folder"),
+  name: z
+    .string()
+    .trim()
+    .min(1, { error: "Category name is required" })
+    .max(CATEGORY_NAME_MAX_LENGTH, { error: `Use ${CATEGORY_NAME_MAX_LENGTH} characters or fewer` }),
+  icon: z.enum(CATEGORY_ICON_NAMES).default("folder"),
 });
 
 export async function createCategory(
-  prevState: FormState,
-  formData: FormData
-): Promise<FormState> {
+  prevState: CategoryFormState,
+  formData: FormData,
+): Promise<CategoryFormState> {
   const { user, error: authError } = await getAuthenticatedUser();
+  if (authError || !user) return { success: false, error: "Unauthorized" };
 
-  if (authError || !user) {
-    return { success: false, error: 'Unauthorized' };
+  const validated = categorySchema.safeParse({
+    name: formData.get("name"),
+    icon: formData.get("icon") || undefined,
+  });
+
+  if (!validated.success) {
+    return { success: false, error: validated.error.issues.map((issue) => issue.message).join(", ") };
   }
-
-  const name = formData.get('name');
-  const icon = formData.get('icon');
-  const validatedFields = categorySchema.safeParse({ name, icon });
-
-  if (!validatedFields.success) {
-    return {
-      success: false,
-      error: validatedFields.error.issues[0].message
-    };
-  }
-
-  let newCategoryId: string;
 
   try {
-    const newCategory = await db.insert(categories).values({
-      name: validatedFields.data.name,
-      icon: validatedFields.data.icon,
-      userId: user.id,
-    }).returning({ id: categories.id });
+    const [created] = await db
+      .insert(categories)
+      .values({ ...validated.data, userId: user.id })
+      .returning({ id: categories.id });
 
-    newCategoryId = newCategory[0].id;
-    revalidatePath('/dashboard');
+    revalidatePath("/dashboard", "layout");
+    return { success: true, categoryId: created.id };
   } catch (error) {
-    console.error('Database Error:', error);
-    return { success: false, error: 'Failed to create category. Please try again.' };
+    if (isUniqueViolation(error)) {
+      return { success: false, error: "You already have a category with this name." };
+    }
+    console.error("Database Error:", error);
+    return { success: false, error: "Failed to create category. Please try again." };
   }
-
-  redirect(`/dashboard/category/${newCategoryId}`);
 }
