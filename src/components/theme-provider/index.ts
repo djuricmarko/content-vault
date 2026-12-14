@@ -1,1 +1,1 @@
-export { ThemeProvider, useTheme } from './theme-provider';
+export { ThemeProvider, useTheme, themeInitScript, type Theme } from "./theme-provider";

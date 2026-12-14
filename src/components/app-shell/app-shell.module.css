@@ -1,0 +1,43 @@
+.shell {
+  display: flex;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--bg-canvas);
+}
+
+.sidebar {
+  flex-shrink: 0;
+  width: var(--sidebar-width);
+  overflow: hidden;
+  border-right: 1px solid var(--border-subtle);
+  background: var(--bg-sidebar);
+  transition:
+    width var(--duration-slow) var(--ease-out),
+    border-color var(--duration-slow) ease;
+
+  .shell[data-sidebar="closed"] & {
+    width: 0;
+    border-color: transparent;
+  }
+
+  @media (max-width: 767px) {
+    display: none;
+  }
+}
+
+/* Fixed width so content doesn't reflow while the sidebar animates. */
+.sidebarInner {
+  display: flex;
+  flex-direction: column;
+  width: var(--sidebar-width);
+  height: 100%;
+}
+
+.main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  overflow-y: auto;
+  scroll-padding-top: var(--topbar-height);
+}

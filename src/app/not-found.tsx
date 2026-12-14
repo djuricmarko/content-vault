@@ -1,28 +1,17 @@
-import type { Metadata } from 'next';
-import Link from "next/link";
-import { Button } from "@/components/button";
-import styles from "./not-found.module.css";
-
-export const metadata: Metadata = {
-  title: 'Page Not Found',
-  robots: { index: false, follow: false },
-};
+import { FileQuestion } from "lucide-react";
+import { AuthCard } from "@/components/auth-card";
+import { ButtonLink } from "@/components/button";
 
 export default function NotFound() {
   return (
-    <div className={styles.container}>
-      <div className={styles.content}>
-        <h1 className={styles.errorCode}>404</h1>
-        <h2 className={styles.title}>Page not found</h2>
-        <p className={styles.description}>
-          The page you&#39;re looking for doesn&#39;t exist or has been moved.
-        </p>
-        <Link href="/dashboard">
-          <Button>
-            Back to dashboard
-          </Button>
-        </Link>
-      </div>
-    </div>
+    <AuthCard
+      icon={FileQuestion}
+      title="Page not found"
+      description="This page doesn't exist, or it belongs to someone else. Check the link, or head back to your entries."
+    >
+      <ButtonLink href="/dashboard" style={{ height: "2.5rem" }}>
+        Go to your entries
+      </ButtonLink>
+    </AuthCard>
   );
 }

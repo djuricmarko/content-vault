@@ -1,7 +1,6 @@
 import { ImageResponse } from 'next/og';
 
-export const runtime = 'edge';
-export const alt = 'Content Vault — Secure & Organized Content Storage';
+export const alt = 'Content Vault: Your writing, organized.';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
@@ -102,7 +101,7 @@ export default function Image() {
             maxWidth: '700px',
           }}
         >
-          Secure &amp; Organized Content Storage
+          Your writing, organized.
         </div>
 
         {/* Feature badges */}

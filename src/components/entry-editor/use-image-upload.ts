@@ -1,58 +1,39 @@
 "use client";
 
-import { useState, useRef, useCallback } from "react";
+import { useRef, useState, type ChangeEvent } from "react";
 import { uploadImage } from "@/actions/uploadImage";
 
-interface UseImageUploadOptions {
-  onSuccess?: (url: string) => void;
-  onError?: (error: string) => void;
+interface Options {
+  onSuccess: (url: string) => void;
+  onError: (message: string) => void;
 }
 
-export function useImageUpload(options?: UseImageUploadOptions) {
+export function useImageUpload({ onSuccess, onError }: Options) {
   const [isUploading, setIsUploading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
 
-  const triggerUpload = useCallback(() => {
-    inputRef.current?.click();
-  }, []);
+  const triggerUpload = () => inputRef.current?.click();
 
-  const handleFileChange = useCallback(
-    async (event: React.ChangeEvent<HTMLInputElement>) => {
-      const file = event.target.files?.[0];
-      if (!file) return;
+  async function handleFileChange(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    // Reset so choosing the same file again still fires a change event.
+    event.target.value = "";
+    if (!file) return;
 
-      setIsUploading(true);
-      setError(null);
-
+    setIsUploading(true);
+    try {
       const formData = new FormData();
       formData.append("file", file);
-
       const result = await uploadImage(formData);
 
-      if (result.success && result.url) {
-        options?.onSuccess?.(result.url);
-      } else {
-        const errorMessage = result.error ?? "Failed to upload image";
-        setError(errorMessage);
-        options?.onError?.(errorMessage);
-      }
-
+      if (result.success && result.url) onSuccess(result.url);
+      else onError(result.error ?? "Failed to upload image.");
+    } catch (error: unknown) {
+      onError(error instanceof Error ? error.message : "An unexpected error occurred.");
+    } finally {
       setIsUploading(false);
+    }
+  }
 
-      // Reset file input to allow re-selecting same file
-      if (inputRef.current) {
-        inputRef.current.value = "";
-      }
-    },
-    [options]
-  );
-
-  return {
-    isUploading,
-    error,
-    inputRef,
-    triggerUpload,
-    handleFileChange,
-  };
+  return { isUploading, inputRef, triggerUpload, handleFileChange };
 }

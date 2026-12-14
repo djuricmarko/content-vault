@@ -1,19 +1,9 @@
-import type { MetadataRoute } from 'next';
+import type { MetadataRoute } from "next";
+import { SITE_URL } from "@/lib/site";
 
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: [
-      {
-        userAgent: '*',
-        allow: '/',
-        disallow: [
-          '/dashboard/',
-          '/auth/',
-          '/api/',
-        ],
-      },
-    ],
-    sitemap: 'https://contentvault.app/sitemap.xml',
-    host: 'https://contentvault.app',
+    rules: [{ userAgent: "*", allow: "/", disallow: ["/dashboard/", "/auth/", "/api/"] }],
+    sitemap: `${SITE_URL}/sitemap.xml`,
   };
 }

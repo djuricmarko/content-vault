@@ -1,90 +1,127 @@
-.overlay {
-  background: transparent;
-  backdrop-filter: blur(10px);
-  position: fixed;
-  inset: 0;
-  animation: overlayShow 150ms cubic-bezier(0.16, 1, 0.3, 1);
+.sections {
+  display: flex;
+  flex-direction: column;
 }
 
-.content {
-  background-color: var(--color-bg);
-  border: 1px solid var(--border-primary);
-  border-radius: var(--radius-md);
-  position: fixed;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: 90vw;
-  max-width: 400px;
-  max-height: 85vh;
-  padding: var(--space-2xl);
-  animation: contentShow 150ms cubic-bezier(0.16, 1, 0.3, 1);
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  padding: var(--space-lg) 0;
+  border-top: 1px solid var(--border-subtle);
 
-  &:focus {
-    outline: none;
+  &:first-child {
+    padding-top: 0;
+    border-top: none;
   }
 
-  .title {
-    margin: 0;
-    font-weight: var(--font-medium);
-    font-size: var(--text-base);
+  &:last-child {
+    padding-bottom: 0;
+  }
+}
+
+.sectionTitle {
+  font-size: var(--text-sm);
+  font-weight: var(--font-semibold);
+  color: var(--text-secondary);
+}
+
+.profileForm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.nameRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-md);
+
+  @media (max-width: 480px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.profileFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+
+.muted {
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--text-sm);
+  color: var(--text-tertiary);
+  text-overflow: ellipsis;
+}
+
+.error {
+  font-size: var(--text-sm);
+  color: var(--danger-text);
+}
+
+.themeOptions {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-sm);
+}
+
+.themeOption {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-md);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  cursor: pointer;
+  transition:
+    border-color var(--duration-fast) ease,
+    background-color var(--duration-fast) ease;
+
+  &:hover {
+    background: var(--bg-hover);
   }
 
-  .description {
-    margin: var(--space-sm) 0 var(--space-xl);
-    font-size: var(--text-sm);
-    color: var(--color-text-muted);
+  &[aria-checked="true"] {
+    border-color: var(--accent);
+    background: var(--accent-subtle);
+    color: var(--accent-text);
+  }
+}
+
+.dataRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-lg);
+
+  p {
+    flex: 1;
+    white-space: normal;
     line-height: var(--leading-normal);
   }
+}
 
-  .section {
-    margin-bottom: var(--space-xl);
-    border: none;
-    padding: 0;
+.exportLink {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--space-xs);
+  height: 1.75rem;
+  padding: 0 var(--space-sm);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--bg-elevated);
+  font-size: var(--text-sm);
+  font-weight: var(--font-medium);
+  box-shadow: var(--shadow-sm);
 
-    .sectionLabel {
-      display: block;
-      font-size: var(--text-sm);
-      font-weight: var(--font-medium);
-      margin-bottom: var(--space-sm);
-      padding: 0;
-    }
-
-    .themeOptions {
-      display: flex;
-      gap: var(--space-sm);
-
-      .themeOption {
-        flex: 1;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: var(--space-sm);
-        padding: var(--space-md);
-        background-color: transparent;
-        border: 1px solid var(--border-primary);
-        border-radius: var(--radius-md);
-        color: var(--color-text-muted);
-        cursor: pointer;
-        transition: all 0.15s ease;
-
-        &:hover {
-          background-color: var(--bg-hover);
-          color: var(--color-text);
-        }
-
-        &.themeOptionSelected {
-          border-color: var(--color-text-accented);
-          background-color: var(--bg-hover);
-          color: var(--color-text);
-        }
-      }
-    }
-  }
-
-  .actions {
-    display: flex;
-    gap: var(--space-sm);
-    justify-content: flex-end;
+  &:hover {
+    background: var(--bg-hover);
   }
 }

@@ -1,71 +1,48 @@
 "use client";
 
-import { Select } from "@base-ui/react/select";
-import { Check } from "lucide-react";
-import { DynamicIcon, type IconName } from "lucide-react/dynamic";
+import { Popover } from "@base-ui/react/popover";
+import { ChevronDown } from "lucide-react";
+import { CategoryIcon } from "@/components/category-icon";
+import { CATEGORY_ICONS, type CategoryIconName } from "@/lib/category-icons";
 import styles from "./icon-picker.module.css";
-
-const ICONS: { name: IconName; label: string }[] = [
-  { name: "folder", label: "Folder" },
-  { name: "book", label: "Book" },
-  { name: "bookmark", label: "Bookmark" },
-  { name: "star", label: "Star" },
-  { name: "heart", label: "Heart" },
-  { name: "code", label: "Code" },
-  { name: "music", label: "Music" },
-  { name: "camera", label: "Camera" },
-  { name: "globe", label: "Globe" },
-  { name: "briefcase", label: "Briefcase" },
-  { name: "graduation-cap", label: "Graduation Cap" },
-  { name: "lightbulb", label: "Lightbulb" },
-  { name: "palette", label: "Palette" },
-  { name: "shopping-bag", label: "Shopping Bag" },
-  { name: "gamepad-2", label: "Gamepad" },
-  { name: "plane", label: "Plane" },
-  { name: "home", label: "Home" },
-  { name: "utensils", label: "Utensils" },
-  { name: "dumbbell", label: "Dumbbell" },
-  { name: "leaf", label: "Leaf" },
-  { name: "film", label: "Film" },
-  { name: "pen", label: "Pen" },
-  { name: "coffee", label: "Coffee" },
-  { name: "archive", label: "Archive" },
-];
 
 interface Props {
   name: string;
-  defaultValue?: string;
+  value: CategoryIconName;
+  onValueChange: (value: CategoryIconName) => void;
 }
 
-export function IconPicker({ name, defaultValue = "folder" }: Props) {
+const iconEntries = Object.entries(CATEGORY_ICONS) as [CategoryIconName, { label: string }][];
+
+export function IconPicker({ name, value, onValueChange }: Props) {
   return (
-    <Select.Root defaultValue={defaultValue} name={name}>
-      <Select.Trigger className={styles.trigger} aria-label="Choose an icon">
-        <Select.Value className={styles.triggerValue}>
-          {(value) => <DynamicIcon name={value as IconName} size={16} />}
-        </Select.Value>
-      </Select.Trigger>
-      <Select.Portal>
-        <Select.Positioner sideOffset={5} collisionPadding={10} alignItemWithTrigger={false}>
-          <Select.Popup className={styles.popup}>
-            <Select.ScrollUpArrow className={styles.scrollArrow} />
-            <Select.List className={styles.list}>
-              {ICONS.map(({ name: iconName, label }) => (
-                <Select.Item key={iconName} value={iconName} className={styles.item}>
-                  <Select.ItemIndicator className={styles.itemIndicator}>
-                    <Check className={styles.itemIndicatorIcon} />
-                  </Select.ItemIndicator>
-                  <Select.ItemText className={styles.itemText}>
-                    <DynamicIcon name={iconName} size={14} />
-                    <span>{label}</span>
-                  </Select.ItemText>
-                </Select.Item>
+    <Popover.Root>
+      <input type="hidden" name={name} value={value} />
+      <Popover.Trigger className={styles.trigger} aria-label={`Icon: ${CATEGORY_ICONS[value].label}. Change icon`}>
+        <CategoryIcon name={value} size={16} />
+        <ChevronDown size={12} aria-hidden="true" className={styles.chevron} />
+      </Popover.Trigger>
+      <Popover.Portal>
+        <Popover.Positioner sideOffset={6} align="start" className={styles.positioner}>
+          <Popover.Popup className={styles.popup}>
+            <div role="radiogroup" aria-label="Category icon" className={styles.grid}>
+              {iconEntries.map(([iconName, { label }]) => (
+                <Popover.Close
+                  key={iconName}
+                  role="radio"
+                  aria-checked={value === iconName}
+                  aria-label={label}
+                  title={label}
+                  className={styles.option}
+                  onClick={() => onValueChange(iconName)}
+                >
+                  <CategoryIcon name={iconName} size={16} />
+                </Popover.Close>
               ))}
-            </Select.List>
-            <Select.ScrollDownArrow className={styles.scrollArrow} />
-          </Select.Popup>
-        </Select.Positioner>
-      </Select.Portal>
-    </Select.Root>
+            </div>
+          </Popover.Popup>
+        </Popover.Positioner>
+      </Popover.Portal>
+    </Popover.Root>
   );
 }

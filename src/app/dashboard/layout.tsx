@@ -1,26 +1,28 @@
-import { ReactNode, Suspense } from "react";
-import { Sidebar } from "@/components/sidebar";
-import { SidebarSkeleton } from "@/components/sidebar-skeleton";
-import { Header } from "@/components/header";
-import styles from "./page.module.css";
+import { Suspense, type ReactNode } from "react";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import { AppShell } from "@/components/app-shell";
+import { Sidebar, SidebarSkeleton } from "@/components/sidebar";
+import { getViewer } from "@/lib/data/profile";
+import { SIDEBAR_COOKIE } from "@/lib/preferences";
 
-interface Props {
-  children: ReactNode;
-  headerAction: ReactNode;
-}
+export default async function DashboardLayout({ children }: { children: ReactNode }) {
+  const [viewer, cookieStore] = await Promise.all([getViewer(), cookies()]);
 
-export default function DashboardLayout({ children, headerAction }: Props) {
+  if (!viewer) redirect("/");
+  if (!viewer.hasProfile) redirect("/auth/complete-profile");
+
   return (
-    <div className={styles.layout}>
-      <Suspense fallback={<SidebarSkeleton />}>
-        <Sidebar />
-      </Suspense>
-      <main className={styles.main}>
-        <Header>{headerAction}</Header>
-        <div className={styles.content}>
-          {children}
-        </div>
-      </main>
-    </div>
+    <AppShell
+      viewer={viewer}
+      defaultSidebarOpen={cookieStore.get(SIDEBAR_COOKIE)?.value !== "0"}
+      sidebar={
+        <Suspense fallback={<SidebarSkeleton />}>
+          <Sidebar />
+        </Suspense>
+      }
+    >
+      {children}
+    </AppShell>
   );
 }

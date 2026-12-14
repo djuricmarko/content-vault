@@ -1,67 +1,46 @@
-import { NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
-import { getProfile } from "@/actions/updateProfile";
+import { NextResponse, type NextRequest } from "next/server";
 import { db } from "@/lib/drizzle/drizzle";
 import { profiles } from "@/lib/drizzle/schema";
+import { getProfileByUserId } from "@/lib/data/profile";
+import { SITE_URL } from "@/lib/site";
+import { createClient } from "@/lib/supabase/server";
 
-export async function GET(request: Request) {
-  const { searchParams, origin } = new URL(request.url);
-  const code = searchParams.get("code");
-  let next = searchParams.get("next") ?? "/dashboard";
-  if (!next.startsWith("/")) {
-    next = "/";
+// In production, build redirects from the configured site URL rather than trusting forwarded headers.
+const baseUrl = (request: NextRequest) =>
+  process.env.NODE_ENV === "development" || !process.env.NEXT_PUBLIC_SITE_URL ? request.nextUrl.origin : SITE_URL;
+
+/** Only allow same-site relative paths ("/x", not "//evil.com"). */
+// Only same-origin paths: browsers treat "//host" and "/\host" as protocol-relative.
+const safeNext = (value: string | null) => (value && /^\/(?![/\\])/.test(value) ? value : "/dashboard");
+
+export async function GET(request: NextRequest) {
+  const code = request.nextUrl.searchParams.get("code");
+  const next = safeNext(request.nextUrl.searchParams.get("next"));
+  const origin = baseUrl(request);
+
+  if (!code) return NextResponse.redirect(`${origin}/auth/error`);
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.exchangeCodeForSession(code);
+  if (error) return NextResponse.redirect(`${origin}/auth/error`);
+
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return NextResponse.redirect(`${origin}/auth/error`);
+
+  if (await getProfileByUserId(user.id)) {
+    return NextResponse.redirect(`${origin}${next}`);
   }
 
-  if (code) {
-    const supabase = await createClient();
-    const { error } = await supabase.auth.exchangeCodeForSession(code);
+  // Google gives us a name, so those users can skip the onboarding step.
+  const metadata = user.user_metadata ?? {};
+  const fullName = (metadata.full_name as string | undefined)?.trim() ?? "";
+  const name = (metadata.given_name as string | undefined) || (metadata.first_name as string | undefined) || fullName.split(" ")[0] || "";
+  const surname = (metadata.family_name as string | undefined) || (metadata.last_name as string | undefined) || fullName.split(" ").slice(1).join(" ") || "";
 
-    if (!error) {
-      const { data: { user } } = await supabase.auth.getUser();
-
-      if (user) {
-        const profile = await getProfile(user.id);
-
-        if (!profile) {
-          const provider = user.app_metadata.provider;
-          const metadata = user.user_metadata;
-
-          if (provider === "google") {
-            const fullName = metadata.full_name as string | undefined;
-            const firstName = metadata.first_name as string | undefined;
-            const lastName = metadata.last_name as string | undefined;
-
-            const name = firstName || (fullName?.split(" ")[0]) || "";
-            const surname = lastName || (fullName?.split(" ").slice(1).join(" ")) || "";
-
-            if (name && surname) {
-              await db.insert(profiles).values({
-                userId: user.id,
-                name,
-                surname,
-              });
-              next = "/dashboard";
-            } else {
-              next = "/auth/complete-profile";
-            }
-          } else {
-            next = "/auth/complete-profile";
-          }
-        }
-
-        const forwardedHost = request.headers.get("x-forwarded-host");
-        const isLocalEnv = process.env.NODE_ENV === "development";
-
-        if (isLocalEnv) {
-          return NextResponse.redirect(`${origin}${next}`);
-        } else if (forwardedHost) {
-          return NextResponse.redirect(`https://${forwardedHost}${next}`);
-        } else {
-          return NextResponse.redirect(`${origin}${next}`);
-        }
-      }
-    }
+  if (user.app_metadata.provider === "google" && name && surname) {
+    await db.insert(profiles).values({ userId: user.id, name, surname }).onConflictDoNothing();
+    return NextResponse.redirect(`${origin}${next}`);
   }
 
-  return NextResponse.redirect(`${origin}/auth/auth-code-error`);
+  return NextResponse.redirect(`${origin}/auth/complete-profile`);
 }

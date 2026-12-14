@@ -1,59 +1,63 @@
-'use server';
+"use server";
 
-import { redirect } from 'next/navigation';
-import { z } from "zod";
-import { getAuthenticatedUser } from '@/lib/auth';
-import { entries } from "@/lib/drizzle/schema";
-import { db } from "@/lib/drizzle/drizzle";
 import { revalidatePath } from "next/cache";
+import { z } from "zod";
+import { getAuthenticatedUser } from "@/lib/auth";
+import { hasMeaningfulContent, sanitizeContent, toExcerpt } from "@/lib/content";
+import { userOwnsCategory } from "@/lib/data/categories";
+import { db } from "@/lib/drizzle/drizzle";
+import { entries } from "@/lib/drizzle/schema";
+import { TITLE_MAX_LENGTH, idSchema } from "@/lib/validation";
 
-interface FormState {
-  success: boolean,
+interface CreateEntryInput {
+  title: string;
+  categoryId: string;
+  content: string;
+}
+
+interface CreateEntryResult {
+  success: boolean;
   error?: string;
+  id?: string;
 }
 
 const entrySchema = z.object({
-  title: z.string().min(1, { error: 'Title is required' }).max(30),
-  category: z.string().min(1, { error: 'Category is required' }),
-  content: z.string().min(1, { error: 'Content is required' })
+  title: z
+    .string()
+    .trim()
+    .min(1, { error: "Add a title" })
+    .max(TITLE_MAX_LENGTH, { error: `Titles can be up to ${TITLE_MAX_LENGTH} characters` }),
+  categoryId: idSchema,
+  content: z.string().refine(hasMeaningfulContent, { error: "Write something before saving" }),
 });
 
-export async function createEntry(
-  prevState: FormState,
-  formData: FormData
-): Promise<FormState> {
+export async function createEntry(input: CreateEntryInput): Promise<CreateEntryResult> {
   const { user, error: authError } = await getAuthenticatedUser();
+  if (authError || !user) return { success: false, error: "Unauthorized" };
 
-  if (authError || !user) {
-    return { success: false, error: 'Unauthorized' };
+  const validated = entrySchema.safeParse(input);
+  if (!validated.success) {
+    return { success: false, error: validated.error.issues.map((issue) => issue.message).join(", ") };
   }
 
-  const title = formData.get('title');
-  const category = formData.get('category');
-  const content = formData.get('content');
+  const { title, categoryId } = validated.data;
 
-  const validatedFields = entrySchema.safeParse({ title, category, content });
-
-  if (!validatedFields.success) {
-    return {
-      success: false,
-      error: validatedFields.error.issues.map(issue => issue.message).join(', ')
-    };
+  if (!(await userOwnsCategory(user.id, categoryId))) {
+    return { success: false, error: "Choose one of your categories." };
   }
+
+  const content = sanitizeContent(validated.data.content);
 
   try {
-    await db.insert(entries).values({
-      userId: user.id,
-      categoryId: validatedFields.data.category,
-      title: validatedFields.data.title,
-      content: validatedFields.data.content
-    });
+    const [created] = await db
+      .insert(entries)
+      .values({ userId: user.id, categoryId, title, content, excerpt: toExcerpt(content) })
+      .returning({ id: entries.id });
 
-    revalidatePath('/dashboard');
+    revalidatePath("/dashboard", "layout");
+    return { success: true, id: created.id };
   } catch (error) {
-    console.error('Database Error:', error);
-    return { success: false, error: 'Failed to create entry. Please try again.' };
+    console.error("Database Error:", error);
+    return { success: false, error: "Failed to create entry. Please try again." };
   }
-
-  redirect(`/dashboard/category/${validatedFields.data.category}`);
 }

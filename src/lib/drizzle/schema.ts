@@ -1,63 +1,74 @@
-import { pgTable, uuid, text, timestamp } from 'drizzle-orm/pg-core';
-import { relations } from 'drizzle-orm';
+import { relations, sql } from "drizzle-orm";
+import { customType, index, pgTable, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 
-const categories = pgTable('categories', {
-  id: uuid('id').primaryKey().defaultRandom(),
-  userId: uuid('user_id').notNull(),
-  name: text('name').notNull(),
-  icon: text('icon').notNull().default('folder'),
-  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow(),
-  updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow(),
+const tsvector = customType<{ data: string }>({
+  dataType: () => "tsvector",
 });
 
-const profiles = pgTable('profiles', {
-  id: uuid('id').primaryKey().defaultRandom(),
-  userId: uuid('user_id').notNull().unique(),
-  name: text('name').notNull(),
-  surname: text('surname').notNull(),
-  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow(),
-  updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow(),
+const timestamps = {
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .notNull()
+    .defaultNow()
+    .$onUpdate(() => new Date()),
+};
+
+const categories = pgTable(
+  "categories",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id").notNull(),
+    name: text("name").notNull(),
+    icon: text("icon").notNull().default("folder"),
+    ...timestamps,
+  },
+  (table) => [
+    index("categories_user_id_idx").on(table.userId),
+    // Case-insensitive so "Work" and "work" can't coexist for one user.
+    uniqueIndex("categories_user_id_name_unique").on(table.userId, sql`lower(${table.name})`),
+  ],
+);
+
+const profiles = pgTable("profiles", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  userId: uuid("user_id").notNull().unique(),
+  name: text("name").notNull(),
+  surname: text("surname").notNull(),
+  ...timestamps,
 });
 
-const entries = pgTable('entries', {
-  id: uuid('id').primaryKey().defaultRandom(),
-  userId: uuid('user_id').notNull(),
-  categoryId: uuid('category_id').references(() => categories.id, { onDelete: 'set null' }),
-  title: text('title').notNull(),
-  content: text('content'),
-  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow(),
-  updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow(),
-});
-
-const collaborators = pgTable('collaborators', {
-  id: uuid('id').primaryKey().defaultRandom(),
-  entryId: uuid('entry_id').notNull().references(() => entries.id, { onDelete: 'cascade' }),
-  invitedBy: uuid('invited_by').notNull(),
-  collaboratorEmail: text('collaborator_email').notNull(),
-  collaboratorId: uuid('collaborator_id'),
-  inviteToken: text('invite_token').notNull().unique(),
-  status: text('status').default('pending'),
-  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow(),
-});
+const entries = pgTable(
+  "entries",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id").notNull(),
+    categoryId: uuid("category_id")
+      .notNull()
+      .references(() => categories.id, { onDelete: "cascade" }),
+    title: text("title").notNull(),
+    content: text("content"),
+    // Plain-text preview computed on write, so lists never ship full HTML.
+    excerpt: text("excerpt").notNull().default(""),
+    search: tsvector("search").generatedAlwaysAs(
+      sql`setweight(to_tsvector('simple', coalesce(title, '')), 'A') || setweight(to_tsvector('simple', regexp_replace(coalesce(content, ''), '<[^>]+>', ' ', 'g')), 'B')`,
+    ),
+    ...timestamps,
+  },
+  (table) => [
+    index("entries_user_id_updated_at_idx").on(table.userId, table.updatedAt.desc()),
+    index("entries_category_id_idx").on(table.categoryId),
+    index("entries_search_idx").using("gin", table.search),
+  ],
+);
 
 const categoriesRelations = relations(categories, ({ many }) => ({
   entries: many(entries),
 }));
 
-const profilesRelations = relations(profiles, () => ({}));
-
-const entriesRelations = relations(entries, ({ one, many }) => ({
+const entriesRelations = relations(entries, ({ one }) => ({
   category: one(categories, {
     fields: [entries.categoryId],
     references: [categories.id],
-  }),
-  collaborators: many(collaborators),
-}));
-
-const collaboratorsRelations = relations(collaborators, ({ one }) => ({
-  entry: one(entries, {
-    fields: [collaborators.entryId],
-    references: [entries.id],
   }),
 }));
 
@@ -70,8 +81,5 @@ type NewProfile = typeof profiles.$inferInsert;
 type Entry = typeof entries.$inferSelect;
 type NewEntry = typeof entries.$inferInsert;
 
-type Collaborator = typeof collaborators.$inferSelect;
-type NewCollaborator = typeof collaborators.$inferInsert;
-
-export { categories, profiles, entries, collaborators, categoriesRelations, profilesRelations, entriesRelations, collaboratorsRelations };
-export type { Category, NewCategory, Profile, NewProfile, Entry, NewEntry, Collaborator, NewCollaborator };
+export { categories, profiles, entries, categoriesRelations, entriesRelations };
+export type { Category, NewCategory, Profile, NewProfile, Entry, NewEntry };
