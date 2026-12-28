@@ -1,48 +1,84 @@
+<div align="center">
+
+<img src="public/icon.svg" alt="" width="72" height="72">
+
 # Content Vault
 
-**Your writing, organized.** A calm, keyboard-friendly place for notes, plans, recipes and anything else you write, organized into categories and searchable in an instant.
+**Notes, drafts and checklists, filed where you'll find them**
 
-![All entries in light mode](docs/screenshots/dashboard-light.png)
+An open source, self-hostable writing app with a rich-text editor, categories and full-text search.
 
-<p align="center">
-  <img src="docs/screenshots/entry-dark.png" alt="An entry with a cover image in dark mode" width="49%">
-  <img src="docs/screenshots/command-palette.png" alt="The command palette searching entries" width="49%">
-</p>
+[![License: MIT](https://img.shields.io/badge/license-MIT-17181b)](LICENSE)
+[![Next.js 16](https://img.shields.io/badge/Next.js-16-17181b?logo=nextdotjs&logoColor=white)](https://nextjs.org)
+[![React 19](https://img.shields.io/badge/React-19-17181b?logo=react&logoColor=white)](https://react.dev)
+[![TypeScript](https://img.shields.io/badge/TypeScript-strict-17181b?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
+[![PRs welcome](https://img.shields.io/badge/PRs-welcome-17181b)](#contributing)
+
+[Live app](https://content-vault-woad.vercel.app) · [Getting started](#getting-started) · [Report a bug](https://github.com/djuricmarko/content-vault/issues/new?labels=bug) · [Request a feature](https://github.com/djuricmarko/content-vault/issues/new?labels=enhancement)
+
+</div>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/dashboard-dark.png">
+  <img src="docs/screenshots/dashboard-light.png" alt="The entry list, with categories in the sidebar">
+</picture>
+
+## Contents
+
+- [Features](#features)
+- [Screenshots](#screenshots)
+- [Tech stack](#tech-stack)
+- [Getting started](#getting-started)
+- [Deployment](#deployment)
+- [Scripts](#scripts)
+- [Architecture](#architecture)
+- [Security](#security)
+- [Roadmap](#roadmap)
+- [Contributing](#contributing)
+- [License](#license)
 
 ## Features
 
-- **Rich-text editor**: headings, lists, checklists, quotes, code blocks, links, text alignment and images. A floating toolbar appears when you select text.
-- **Document-first editing**: every entry opens ready to edit. <kbd>⌘</kbd>/<kbd>Ctrl</kbd> + <kbd>S</kbd> saves, the header shows save status, and a guard warns before you leave with unsaved changes.
-- **Categories**: give each category one of 24 icons. Rename or delete it from the sidebar, and move an entry to another category from the entry itself.
-- **Search everything**: <kbd>⌘</kbd>/<kbd>Ctrl</kbd> + <kbd>K</kbd> opens a command palette backed by Postgres full-text search over titles and body text. It also offers recent entries, categories and quick actions.
-- **List and grid views**: sort by last edited, created or title. Your view choice is remembered.
-- **Light, dark and system themes**: applied before first paint, so the page never flashes the wrong theme.
-- **Passwordless sign-in**: email magic link or Google.
-- **Export**: download every entry as Markdown with front matter, plus an `entries.json`, in a single ZIP.
-- **Responsive**: drawer navigation on phones and a collapsible sidebar on desktop (<kbd>⌘</kbd>/<kbd>Ctrl</kbd> + <kbd>\\</kbd>).
-- **Accessible**: skip link, visible focus rings, labelled controls, real menus and dialogs, and support for reduced motion.
+- **Rich-text editor:** headings, lists, checklists, quotes, code blocks, links, alignment and images, with a toolbar that appears when you select text
+- **Categories:** each with its own icon; move an entry to another category from the entry itself
+- **Full-text search:** a command palette that searches titles and body text, and runs quick actions
+- **List and grid views:** sorted by last edited, created or title
+- **Unsaved-changes guard:** the header shows save status, and you're warned before leaving
+- **Light, dark and system themes:** applied before first paint, so the page doesn't flash
+- **Passwordless sign-in:** email magic link or Google
+- **Export:** every entry as Markdown with front matter, plus a JSON backup, in one ZIP
+- **Works on phones:** drawer navigation and a compact editor toolbar
+
+### Keyboard shortcuts
+
+| Shortcut | Action |
+|---|---|
+| <kbd>⌘</kbd>/<kbd>Ctrl</kbd> + <kbd>K</kbd> | Search and commands |
+| <kbd>⌘</kbd>/<kbd>Ctrl</kbd> + <kbd>S</kbd> | Save the entry |
+| <kbd>⌘</kbd>/<kbd>Ctrl</kbd> + <kbd>\\</kbd> | Show or hide the sidebar |
 
 ## Screenshots
 
-| Grid view | Editing with the selection toolbar |
+| Entry | Search |
 |---|---|
-| ![Grid view](docs/screenshots/dashboard-grid.png) | ![Editor](docs/screenshots/editor.png) |
+| ![An entry with a cover image](docs/screenshots/entry-light.png) | ![The command palette searching entries](docs/screenshots/command-palette.png) |
 
-| Light | Dark |
+<details>
+<summary><strong>More screenshots</strong></summary>
+
+| Grid view | Selection toolbar |
 |---|---|
-| ![Entry in light mode](docs/screenshots/entry-light.png) | ![All entries in dark mode](docs/screenshots/dashboard-dark.png) |
+| ![Entries as a grid of cards](docs/screenshots/dashboard-grid.png) | ![Formatting toolbar above selected text](docs/screenshots/editor.png) |
 
-**Sign in**
+| Dark theme | Sign in |
+|---|---|
+| ![An entry in the dark theme](docs/screenshots/entry-dark.png) | ![Sign-in page](docs/screenshots/login.png) |
 
-![Sign-in page](docs/screenshots/login.png)
+| List on mobile | Navigation on mobile | Entry on mobile |
+|---|---|---|
+| ![Entry list on a phone](docs/screenshots/mobile-list.png) | ![Navigation drawer on a phone](docs/screenshots/mobile-nav.png) | ![An entry on a phone](docs/screenshots/mobile-entry.png) |
 
-**Mobile**
-
-<p>
-  <img src="docs/screenshots/mobile-list.png" alt="Entry list on mobile" width="32%">
-  <img src="docs/screenshots/mobile-nav.png" alt="Navigation drawer on mobile" width="32%">
-  <img src="docs/screenshots/mobile-entry.png" alt="Entry on mobile" width="32%">
-</p>
+</details>
 
 ## Tech stack
 
@@ -63,7 +99,7 @@
 ### Prerequisites
 
 - Node.js 20.9 or newer
-- A [Supabase](https://supabase.com) project for the Postgres database, auth and storage
+- A [Supabase](https://supabase.com) project, for Postgres, auth and image storage
 
 ### 1. Install
 
@@ -71,41 +107,76 @@
 git clone https://github.com/djuricmarko/content-vault.git
 cd content-vault
 npm install
+cp .env.example .env
 ```
 
 ### 2. Configure the environment
 
-Copy `.env.example` to `.env` and fill it in:
+Fill in `.env`:
 
-| Variable | Description |
-|---|---|
-| `DATABASE_URL` | Postgres connection string used by the app. The Supabase pooler on port 6543 works well. |
-| `DATABASE_URL_MIGRATION` | Direct connection string for Drizzle Kit, on port 5432. |
-| `NEXT_PUBLIC_SUPABASE_URL` | Your Supabase project URL. |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | The project's publishable (anon) key. |
-| `NEXT_PUBLIC_SITE_URL` | The app's public URL, used for metadata, the sitemap and auth redirects. |
-| `SUPABASE_SERVICE_ROLE_KEY` | *Optional and local only.* Used by the demo seed and screenshot scripts. The app never reads it. |
+| Variable | Required | Description |
+|---|---|---|
+| `DATABASE_URL` | Yes | Postgres connection string used by the app. The Supabase pooler on port 6543 works. |
+| `DATABASE_URL_MIGRATION` | Yes | Connection string for Drizzle Kit, on port 5432. |
+| `NEXT_PUBLIC_SUPABASE_URL` | Yes | Your Supabase project URL. |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Yes | The project's publishable (anon) key. |
+| `NEXT_PUBLIC_SITE_URL` | Yes | The app's public URL, for metadata, the sitemap and auth redirects. |
+| `SUPABASE_SERVICE_ROLE_KEY` | No | Local scripts only (demo data and screenshots). The app never reads it, so don't set it in production. |
 
-### 3. Set up Supabase
-
-1. **Auth → URL configuration:** add `http://localhost:3000/auth/callback`, plus your production URL, to the redirect URLs.
-2. **Auth → Providers → Google** *(optional)*: enable Google with your OAuth client. Its authorized redirect URI is `https://<project-ref>.supabase.co/auth/v1/callback`.
-3. **Storage:** create a **public** bucket named `entry-images`. Add policies that let authenticated users upload to and delete from their own folder only, for example `(storage.foldername(name))[1] = auth.uid()::text`.
-
-### 4. Create the schema and run
+### 3. Create the database schema
 
 ```bash
-npm run db:migrate   # apply migrations
-npm run dev          # http://localhost:3000
+npm run db:migrate
 ```
 
-### Demo data (optional)
+This also enables Row Level Security on every table, so nothing can be read or written through Supabase's public Data API. The app needs no policies because it connects to Postgres directly from the server.
+
+### 4. Set up auth and storage
+
+1. **Redirect URLs:** in the Supabase auth settings, add `http://localhost:3000/auth/callback` and the same path on your production URL.
+2. **Google sign-in** *(optional)*: enable the Google provider with your OAuth client. Its authorized redirect URI is `https://<project-ref>.supabase.co/auth/v1/callback`.
+3. **Image storage:** create a **public** bucket named `entry-images`, then run:
+
+```sql
+create policy "Public read access" on storage.objects
+  for select to public
+  using (bucket_id = 'entry-images');
+
+create policy "Users can upload images to own folder" on storage.objects
+  for insert to authenticated
+  with check (bucket_id = 'entry-images' and (storage.foldername(name))[1] = auth.uid()::text);
+
+create policy "Users can delete own images" on storage.objects
+  for delete to authenticated
+  using (bucket_id = 'entry-images' and (storage.foldername(name))[1] = auth.uid()::text);
+```
+
+### 5. Run it
+
+```bash
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000).
+
+<details>
+<summary><strong>Optional: add demo data</strong></summary>
 
 ```bash
 npm run db:seed:demo
 ```
 
-This creates `demo@contentvault.local` with five categories and a dozen realistic entries. It is idempotent: each run replaces that account's data.
+This creates `demo@contentvault.local` with five categories and a dozen entries. It needs `SUPABASE_SERVICE_ROLE_KEY`. Each run replaces that account's data.
+
+</details>
+
+## Deployment
+
+Content Vault is a standard Next.js app. The live version runs on [Vercel](https://vercel.com), and any host that runs Node.js and `next start` should work.
+
+1. Set the required environment variables, with `NEXT_PUBLIC_SITE_URL` as your production URL. `NEXT_PUBLIC_*` values are read at build time.
+2. Add `https://<your-domain>/auth/callback` to the Supabase redirect URLs.
+3. Run `npm run db:migrate` against the production database before deploying schema changes.
 
 ## Scripts
 
@@ -122,14 +193,18 @@ This creates `demo@contentvault.local` with five categories and a dozen realisti
 | `npm run db:seed:demo` | Seed the demo account |
 | `npm run screenshots` | Regenerate the README screenshots |
 
-### Regenerating screenshots
+<details>
+<summary><strong>Regenerating the screenshots</strong></summary>
 
 ```bash
+npx playwright install chromium               # once
 npm run build && npm run start                # terminal 1
 npm run db:seed:demo && npm run screenshots   # terminal 2
 ```
 
-The script signs in as the demo user without sending an email: it verifies an admin-generated token through `@supabase/ssr`. It then captures desktop (1440×900) and mobile (390×844) views at 2× in both themes and saves them to `docs/screenshots/`. It uses Playwright's Chromium, which you install with `npx playwright install chromium`. To use another Chromium-based browser, set `PLAYWRIGHT_CHROMIUM_EXECUTABLE` to its path.
+The script signs in as the demo user without sending an email and saves to `docs/screenshots/`. Use a production build, because the dev server adds its own badge to the page. Set `SCREENSHOT_BASE_URL` if the app isn't on port 3000, or `PLAYWRIGHT_CHROMIUM_EXECUTABLE` to use another Chromium-based browser.
+
+</details>
 
 ## Architecture
 
@@ -167,19 +242,33 @@ Every table has `created_at` and `updated_at`. Deleting a category also deletes 
 
 ## Security
 
-- **Ownership checks.** Every query and mutation is scoped to the authenticated user. A category ID sent by the client is verified before an entry is filed under it.
-- **Defense in depth.** Row Level Security is enabled on every table with no public policies, so the Supabase Data API cannot read or write app data. The app reaches Postgres directly from the server.
-- **Sanitized content.** Entry HTML is sanitized with DOMPurify on every write.
-- **Validated uploads.** Images are checked by their magic bytes, limited to 5 MB, and stored under the uploader's own folder.
-- **Safe redirects.** The auth callback only follows same-origin paths. In production it builds redirects from `NEXT_PUBLIC_SITE_URL` rather than from forwarded headers.
+- **Ownership checks:** queries and mutations are scoped to the signed-in user, and a category ID from the client is verified before an entry is filed under it.
+- **Row Level Security:** enabled on every table by the migrations, which blocks access through the Supabase Data API.
+- **Sanitized content:** entry HTML goes through DOMPurify on every write.
+- **Validated uploads:** images are checked by their leading bytes, limited to 5 MB and stored under the uploader's own folder. The bucket is public, so anyone with an image's URL can view it.
+- **Safe redirects:** the auth callback only follows same-origin paths.
+
+Found a vulnerability? Please don't post the details publicly. [Open an issue](https://github.com/djuricmarko/content-vault/issues/new) asking for a private contact.
 
 ## Roadmap
 
-- Sharing and collaboration
-- Tags and pinned entries
-- Version history
-- Offline drafts
+- [ ] Sharing and collaboration
+- [ ] Tags and pinned entries
+- [ ] Version history
+- [ ] Offline drafts
+
+See the [open issues](https://github.com/djuricmarko/content-vault/issues) for proposed features and known bugs.
+
+## Contributing
+
+Contributions are welcome. For anything larger than a small fix, please [open an issue](https://github.com/djuricmarko/content-vault/issues) first so we can agree on the approach.
+
+1. Fork the repository and create a branch: `git checkout -b feat/my-change`
+2. Make your change. If it touches the schema, run `npm run db:generate` and commit the migration.
+3. Check it with `npm run lint` and `npm run build`. There is no automated test suite yet, so describe how you tested it.
+4. Commit using [Conventional Commits](https://www.conventionalcommits.org), such as `feat(editor): add tables`
+5. Open a pull request, with screenshots for UI changes
 
 ## License
 
-Private. All rights reserved.
+[MIT](LICENSE) © Marko Djuric
