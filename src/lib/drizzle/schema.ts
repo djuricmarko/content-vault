@@ -13,6 +13,7 @@ const timestamps = {
     .$onUpdate(() => new Date()),
 };
 
+// RLS is on with no policies: the server connects as the table owner, and Supabase's public Data API is shut out.
 const categories = pgTable(
   "categories",
   {
@@ -27,7 +28,7 @@ const categories = pgTable(
     // Case-insensitive so "Work" and "work" can't coexist for one user.
     uniqueIndex("categories_user_id_name_unique").on(table.userId, sql`lower(${table.name})`),
   ],
-);
+).enableRLS();
 
 const profiles = pgTable("profiles", {
   id: uuid("id").primaryKey().defaultRandom(),
@@ -35,7 +36,7 @@ const profiles = pgTable("profiles", {
   name: text("name").notNull(),
   surname: text("surname").notNull(),
   ...timestamps,
-});
+}).enableRLS();
 
 const entries = pgTable(
   "entries",
@@ -59,7 +60,7 @@ const entries = pgTable(
     index("entries_category_id_idx").on(table.categoryId),
     index("entries_search_idx").using("gin", table.search),
   ],
-);
+).enableRLS();
 
 const categoriesRelations = relations(categories, ({ many }) => ({
   entries: many(entries),
