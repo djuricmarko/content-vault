@@ -5,11 +5,11 @@ import { Skeleton } from "@/components/skeleton";
 export default function Loading() {
   return (
     <>
-      <PageHeader breadcrumbs={[{ label: "Loading…" }]} />
+      <PageHeader />
       <PageBody>
-        <div style={{ display: "grid", gap: "0.5rem", marginBottom: "1.5rem" }}>
-          <Skeleton width="12rem" height="1.75rem" />
-          <Skeleton width="20rem" height="1rem" />
+        <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "1rem" }}>
+          <Skeleton width="12rem" height="2rem" />
+          <Skeleton width="10rem" height="2rem" radius="var(--radius-md)" />
         </div>
         <EntryListSkeleton />
       </PageBody>

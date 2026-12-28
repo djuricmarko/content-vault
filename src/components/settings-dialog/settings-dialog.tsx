@@ -52,7 +52,7 @@ export function SettingsDialog({ open, onOpenChange, viewer }: Props) {
                 className={styles.themeOption}
                 onClick={() => setTheme(value)}
               >
-                <Icon size={18} aria-hidden="true" />
+                <Icon size={16} aria-hidden="true" />
                 <span>{label}</span>
               </button>
             ))}
@@ -69,7 +69,7 @@ export function SettingsDialog({ open, onOpenChange, viewer }: Props) {
             </p>
             {/* A plain link: the route streams a file download, which client navigation can't do. */}
             <a href="/dashboard/export" download className={styles.exportLink}>
-              <Download size={15} aria-hidden="true" />
+              <Download size={16} aria-hidden="true" />
               Export
             </a>
           </div>

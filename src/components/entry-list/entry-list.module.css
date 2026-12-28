@@ -2,26 +2,11 @@
 .toolbar {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-md);
-  padding-bottom: var(--space-sm);
-  border-bottom: 1px solid var(--border-subtle);
+  gap: var(--space-xs);
 
   &[aria-busy="true"] {
     cursor: progress;
   }
-}
-
-.count {
-  font-size: var(--text-sm);
-  color: var(--text-tertiary);
-  font-variant-numeric: tabular-nums;
-}
-
-.toolbarControls {
-  display: flex;
-  align-items: center;
-  gap: var(--space-xs);
 }
 
 .sortItem {
@@ -41,7 +26,7 @@
 
 .sortIndicator {
   display: flex;
-  width: 14px;
+  width: 16px;
   color: var(--accent-text);
 
   &[data-unchecked] {
@@ -73,25 +58,26 @@
   }
 
   &[data-pressed] {
-    background: var(--bg-elevated);
+    background: light-dark(var(--bg-elevated), var(--bg-active));
     color: var(--text-primary);
     box-shadow: var(--shadow-sm);
   }
 }
 
 /* ========== SHARED ========== */
-.chip {
+.category {
   display: inline-flex;
   flex-shrink: 0;
   align-items: center;
-  gap: var(--space-xs);
-  max-width: 10rem;
-  height: 1.375rem;
-  padding: 0 var(--space-sm);
-  border-radius: var(--radius-full);
-  background: var(--bg-subtle);
+  gap: var(--space-sm);
+  min-width: 0;
   font-size: var(--text-xs);
   color: var(--text-secondary);
+
+  svg {
+    flex-shrink: 0;
+    color: var(--text-tertiary);
+  }
 
   span {
     overflow: hidden;
@@ -131,12 +117,22 @@
 .list {
   display: flex;
   flex-direction: column;
+  border-top: 1px solid var(--border-subtle);
   list-style: none;
 }
 
 .row {
   position: relative;
   border-bottom: 1px solid var(--border-subtle);
+
+  /* The time gives way to the options button, like the counts in the sidebar. */
+  @media (hover: hover) {
+    &:hover .time,
+    &:focus-within .time,
+    &:has([data-popup-open]) .time {
+      visibility: hidden;
+    }
+  }
 
   &:hover .rowActions,
   &:focus-within .rowActions,
@@ -149,9 +145,9 @@
   display: flex;
   align-items: center;
   gap: var(--space-md);
-  min-height: 3.5rem;
+  min-height: 3.75rem;
   margin: 0 calc(-1 * var(--space-sm));
-  padding: var(--space-sm) 2.75rem var(--space-sm) var(--space-sm);
+  padding: var(--space-sm);
   border-radius: var(--radius-md);
   transition: background-color var(--duration-fast) ease;
 
@@ -159,10 +155,29 @@
     background: var(--bg-hover);
   }
 
+  /* Fixed columns, so categories and times line up down the list. */
+  .category {
+    width: 8rem;
+    margin-left: var(--space-md);
+  }
+
+  .time {
+    width: 6rem;
+    text-align: right;
+  }
+
   @media (max-width: 640px) {
-    .chip {
+    .category {
       display: none;
     }
+
+    .time {
+      width: auto;
+    }
+  }
+
+  @media (hover: none) {
+    padding-right: 2.5rem;
   }
 }
 
@@ -175,8 +190,9 @@
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: var(--space-2xs);
+  gap: var(--space-xs);
   min-width: 0;
+  line-height: 1.25rem;
 }
 
 .rowTitle,
@@ -198,7 +214,7 @@
 .rowActions {
   position: absolute;
   top: 50%;
-  right: 0;
+  right: -6px; /* lines the glyph up with the column edge */
   opacity: 0;
   translate: 0 -50%;
 
@@ -216,7 +232,6 @@
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
   gap: var(--space-md);
-  padding-top: var(--space-lg);
   list-style: none;
 }
 
@@ -240,15 +255,10 @@
   border-radius: var(--radius-xl);
   background: var(--bg-elevated);
   box-shadow: var(--shadow-sm);
-  transition:
-    border-color var(--duration-fast) ease,
-    box-shadow var(--duration-fast) ease,
-    translate var(--duration-fast) var(--ease-out);
+  transition: border-color var(--duration-fast) ease;
 
   &:hover {
-    border-color: var(--border-default);
-    box-shadow: var(--shadow-md);
-    translate: 0 -1px;
+    border-color: var(--border-strong);
   }
 }
 
@@ -256,7 +266,7 @@
   padding-right: var(--space-xl);
   overflow: hidden;
   font-size: var(--text-base);
-  font-weight: var(--font-semibold);
+  font-weight: var(--font-medium);
   white-space: nowrap;
   text-overflow: ellipsis;
 }

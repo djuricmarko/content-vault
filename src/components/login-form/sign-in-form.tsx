@@ -79,7 +79,7 @@ export function SignInForm() {
           />
         </Field>
         <Button type="submit" className={styles.fullWidth} disabled={isPending}>
-          {isPending && <Loader2 size={15} className={styles.spinner} aria-hidden="true" />}
+          {isPending && <Loader2 size={16} className={styles.spinner} aria-hidden="true" />}
           {isPending ? "Sending link…" : "Continue with email"}
         </Button>
       </form>
@@ -107,7 +107,7 @@ function SentPanel({ email, error, isPending, formAction, onBack }: SentPanelPro
   return (
     <div className={styles.sent} role="status">
       <div className={styles.sentIcon} aria-hidden="true">
-        <MailCheck size={22} />
+        <MailCheck size={20} />
       </div>
       <h2 className={styles.sentTitle}>Check your email</h2>
       <p className={styles.sentText}>
@@ -125,7 +125,7 @@ function SentPanel({ email, error, isPending, formAction, onBack }: SentPanelPro
           {isPending ? "Sending…" : secondsLeft > 0 ? `Resend link in ${secondsLeft}s` : "Resend link"}
         </Button>
         <Button variant="ghost" className={styles.fullWidth} onClick={onBack}>
-          <ArrowLeft size={15} aria-hidden="true" />
+          <ArrowLeft size={16} aria-hidden="true" />
           Use a different email
         </Button>
       </form>
@@ -160,7 +160,7 @@ function GoogleButton() {
     <>
       <Button variant="secondary" className={styles.fullWidth} onClick={handleClick} disabled={isRedirecting}>
         {isRedirecting ? (
-          <Loader2 size={15} className={styles.spinner} aria-hidden="true" />
+          <Loader2 size={16} className={styles.spinner} aria-hidden="true" />
         ) : (
           <Image src="/google.svg" alt="" width={16} height={16} />
         )}

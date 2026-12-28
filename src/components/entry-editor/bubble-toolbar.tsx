@@ -32,7 +32,7 @@ export function BubbleToolbar({ editor }: { editor: Editor }) {
           onMouseDown={(event) => event.preventDefault()}
           onClick={() => toggle(editor)}
         >
-          <Icon size={15} aria-hidden="true" />
+          <Icon size={16} aria-hidden="true" />
         </button>
       ))}
     </div>

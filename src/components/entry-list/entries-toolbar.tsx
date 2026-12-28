@@ -19,12 +19,11 @@ const sortLabels: Record<EntrySort, string> = {
 };
 
 interface Props {
-  count: number;
   sort: EntrySort;
   view: EntriesView;
 }
 
-export function EntriesToolbar({ count, sort, view }: Props) {
+export function EntriesToolbar({ sort, view }: Props) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -47,37 +46,32 @@ export function EntriesToolbar({ count, sort, view }: Props) {
 
   return (
     <div className={styles.toolbar} aria-busy={isPending}>
-      <p className={styles.count}>
-        {count} {count === 1 ? "entry" : "entries"}
-      </p>
-      <div className={styles.toolbarControls}>
-        <Menu.Root>
-          <Menu.Trigger render={<Button variant="ghost" size="sm" />}>
-            <ArrowDownUp size={14} aria-hidden="true" />
-            {sortLabels[sort]}
-          </Menu.Trigger>
-          <MenuContent align="end">
-            <Menu.RadioGroup value={sort} onValueChange={(value) => handleSortChange(value as EntrySort)}>
-              {(Object.keys(sortLabels) as EntrySort[]).map((option) => (
-                <Menu.RadioItem key={option} value={option} className={styles.sortItem} closeOnClick>
-                  <Menu.RadioItemIndicator className={styles.sortIndicator} keepMounted>
-                    <Check size={14} aria-hidden="true" />
-                  </Menu.RadioItemIndicator>
-                  {sortLabels[option]}
-                </Menu.RadioItem>
-              ))}
-            </Menu.RadioGroup>
-          </MenuContent>
-        </Menu.Root>
-        <ToggleGroup value={[view]} onValueChange={handleViewChange} className={styles.viewToggle} aria-label="Layout">
-          <Toggle value="list" aria-label="List view" className={styles.viewOption}>
-            <List size={15} aria-hidden="true" />
-          </Toggle>
-          <Toggle value="grid" aria-label="Grid view" className={styles.viewOption}>
-            <LayoutGrid size={15} aria-hidden="true" />
-          </Toggle>
-        </ToggleGroup>
-      </div>
+      <Menu.Root>
+        <Menu.Trigger render={<Button variant="ghost" size="sm" />}>
+          <ArrowDownUp size={14} aria-hidden="true" />
+          {sortLabels[sort]}
+        </Menu.Trigger>
+        <MenuContent align="end">
+          <Menu.RadioGroup value={sort} onValueChange={(value) => handleSortChange(value as EntrySort)}>
+            {(Object.keys(sortLabels) as EntrySort[]).map((option) => (
+              <Menu.RadioItem key={option} value={option} className={styles.sortItem} closeOnClick>
+                <Menu.RadioItemIndicator className={styles.sortIndicator} keepMounted>
+                  <Check size={14} aria-hidden="true" />
+                </Menu.RadioItemIndicator>
+                {sortLabels[option]}
+              </Menu.RadioItem>
+            ))}
+          </Menu.RadioGroup>
+        </MenuContent>
+      </Menu.Root>
+      <ToggleGroup value={[view]} onValueChange={handleViewChange} className={styles.viewToggle} aria-label="Layout">
+        <Toggle value="list" aria-label="List view" className={styles.viewOption}>
+          <List size={16} aria-hidden="true" />
+        </Toggle>
+        <Toggle value="grid" aria-label="Grid view" className={styles.viewOption}>
+          <LayoutGrid size={16} aria-hidden="true" />
+        </Toggle>
+      </ToggleGroup>
     </div>
   );
 }

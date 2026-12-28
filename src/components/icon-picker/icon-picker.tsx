@@ -20,7 +20,7 @@ export function IconPicker({ name, value, onValueChange }: Props) {
       <input type="hidden" name={name} value={value} />
       <Popover.Trigger className={styles.trigger} aria-label={`Icon: ${CATEGORY_ICONS[value].label}. Change icon`}>
         <CategoryIcon name={value} size={16} />
-        <ChevronDown size={12} aria-hidden="true" className={styles.chevron} />
+        <ChevronDown size={14} aria-hidden="true" className={styles.chevron} />
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Positioner sideOffset={6} align="start" className={styles.positioner}>

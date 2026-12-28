@@ -54,8 +54,7 @@
 
 .title {
   font-size: var(--text-md);
-  font-weight: var(--font-semibold);
-  letter-spacing: var(--tracking-tight);
+  font-weight: var(--font-medium);
 }
 
 .description {

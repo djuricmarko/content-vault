@@ -1,3 +1,22 @@
+# UI polish — Task Tracker
+
+Polish, not a redesign: keep Geist, the grey ramp, the indigo accent (main button, selection, focus only), features and layout.
+Signature detail: the clipped page corner from the logo.
+
+- [x] Tokens: muted text contrast, radii that nest, one icon stroke, weights capped at 600
+- [x] Sidebar: equal 32px rows, one icon column, brand aligned with the top bar
+- [x] Lists: count/sort/view beside the title; category and date in aligned columns
+- [x] Entry page: one saved time, toolbar inside the text column, neutral disabled button
+- [x] Sign-in and auth: no washes, real product preview, correct shortcut per platform
+- [x] Brand assets: favicon, app icons and link preview drawn from the in-app logo; unverified claims removed
+- [x] Build, lint, screenshots in light, dark and mobile
+
+### Review
+- `npm run lint` and `npm run build` pass. Every screen captured in light, dark and mobile with no console errors.
+- Measured: nav rows 32px, list rows 60px, one icon column, one category column, times flush with the content edge.
+- Found on the way: signed-out requests for the link preview, `robots.txt` and `sitemap.xml` were redirected to sign-in; `favicon.ico` was the framework default; PNG icons were blank squares. All fixed.
+- Not done: README screenshots still show the old UI (`npm run screenshots`). Excerpts run headings into body text; fixing stored rows needs a backfill on the hosted database.
+
 # v2 Redesign — Task Tracker
 
 Plan: audit + Notion/Linear-style redesign + missing features + README with screenshots.

@@ -11,18 +11,31 @@
 
 .intro {
   display: flex;
-  flex-direction: column;
-  gap: var(--space-xs);
-  margin-bottom: var(--space-xl);
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-lg);
+  margin-bottom: var(--space-lg);
+}
+
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--space-md);
+  min-width: 0;
 }
 
 .title {
+  min-width: 0;
   font-size: var(--text-xl);
-  font-weight: var(--font-semibold);
+  font-weight: var(--font-medium);
   letter-spacing: var(--tracking-tight);
-  line-height: var(--leading-tight);
+  line-height: 2rem;
+  overflow-wrap: anywhere;
 }
 
-.description {
-  color: var(--text-secondary);
+.meta {
+  font-size: var(--text-sm);
+  color: var(--text-tertiary);
+  font-variant-numeric: tabular-nums;
 }

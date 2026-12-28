@@ -5,8 +5,8 @@
   justify-content: center;
   overflow: hidden;
   border-radius: var(--radius-full);
-  background: var(--accent-subtle);
-  color: var(--accent-text);
+  background: var(--bg-active);
+  color: var(--text-secondary);
   user-select: none;
 }
 
@@ -17,6 +17,6 @@
 }
 
 .fallback {
-  font-weight: var(--font-semibold);
+  font-weight: var(--font-medium);
   line-height: 1;
 }

@@ -65,7 +65,7 @@ export function SidebarNav({ categories, viewer }: Props) {
 
       <div className={styles.quickActions}>
         <button type="button" className={styles.searchButton} onClick={shell.openPalette}>
-          <Search size={15} aria-hidden="true" />
+          <Search size={16} aria-hidden="true" />
           <span>Search</span>
           <span className={styles.shortcut} aria-hidden="true">
             <ModKey />
@@ -73,7 +73,7 @@ export function SidebarNav({ categories, viewer }: Props) {
           </span>
         </button>
         <Link href={newEntryHref} className={styles.navItem}>
-          <SquarePen size={15} aria-hidden="true" />
+          <SquarePen size={16} aria-hidden="true" />
           <span className={styles.navLabel}>New entry</span>
         </Link>
         <Link
@@ -81,7 +81,7 @@ export function SidebarNav({ categories, viewer }: Props) {
           className={styles.navItem}
           aria-current={pathname === "/dashboard" ? "page" : undefined}
         >
-          <Inbox size={15} aria-hidden="true" />
+          <Inbox size={16} aria-hidden="true" />
           <span className={styles.navLabel}>All entries</span>
           <span className={styles.count}>{totalEntries}</span>
         </Link>
@@ -99,7 +99,7 @@ export function SidebarNav({ categories, viewer }: Props) {
             aria-label="New category"
             title="New category"
           >
-            <Plus size={15} aria-hidden="true" />
+            <Plus size={16} aria-hidden="true" />
           </button>
         </div>
 
@@ -117,13 +117,13 @@ export function SidebarNav({ categories, viewer }: Props) {
                   className={styles.navItem}
                   aria-current={activeCategoryId === category.id ? "page" : undefined}
                 >
-                  <CategoryIcon name={category.icon} size={15} />
+                  <CategoryIcon name={category.icon} size={16} />
                   <span className={styles.navLabel}>{category.name}</span>
                   <span className={styles.count}>{category.entryCount}</span>
                 </Link>
                 <Menu.Root>
                   <Menu.Trigger className={styles.itemMenuTrigger} aria-label={`Options for ${category.name}`}>
-                    <Ellipsis size={15} aria-hidden="true" />
+                    <Ellipsis size={16} aria-hidden="true" />
                   </Menu.Trigger>
                   <MenuContent align="start" side="right">
                     <MenuItem icon={Pencil} onClick={() => shell.openCategoryDialog(category)}>

@@ -17,7 +17,7 @@ export function AuthCard({ title, description, icon: Icon, children }: Props) {
       <div className={styles.card}>
         {Icon ? (
           <div className={styles.icon} aria-hidden="true">
-            <Icon size={22} />
+            <Icon size={20} />
           </div>
         ) : (
           <span className={styles.brandMark} aria-hidden="true">

@@ -26,12 +26,11 @@
   --font-regular: 400;
   --font-medium: 500;
   --font-semibold: 600;
-  --font-bold: 700;
 
   --leading-tight: 1.25;
   --leading-normal: 1.5;
   --leading-relaxed: 1.65;
-  --tracking-tight: -0.015em;
+  --tracking-tight: -0.015em; /* 20px and up only */
 
   /* ========== SPACING (4px grid) ========== */
   --space-2xs: 0.125rem; /* 2px */
@@ -46,9 +45,11 @@
   /* ========== SHAPE ========== */
   --radius-sm: 0.25rem; /* 4px */
   --radius-md: 0.375rem; /* 6px */
-  --radius-lg: 0.5rem; /* 8px */
-  --radius-xl: 0.75rem; /* 12px */
+  --radius-lg: 0.625rem; /* 10px: popups, 4px padding around --radius-md items */
+  --radius-xl: 0.875rem; /* 14px: panels, 8px padding around --radius-md items */
   --radius-full: 9999px;
+  /* The clipped page corner from the logo, for square tiles and sheets. */
+  --clip-corner: polygon(0 0, 100% 0, 100% 77%, 77% 100%, 0 100%);
 
   /* ========== COLOR: surfaces ========== */
   --bg-canvas: light-dark(oklch(1 0 0), oklch(0.185 0.005 270));
@@ -61,8 +62,8 @@
 
   /* ========== COLOR: text ========== */
   --text-primary: light-dark(oklch(0.21 0.006 270), oklch(0.96 0.003 270));
-  --text-secondary: light-dark(oklch(0.45 0.008 270), oklch(0.75 0.006 270));
-  --text-tertiary: light-dark(oklch(0.58 0.008 270), oklch(0.6 0.006 270));
+  --text-secondary: light-dark(oklch(0.42 0.008 270), oklch(0.78 0.006 270));
+  --text-tertiary: light-dark(oklch(0.53 0.008 270), oklch(0.66 0.006 270));
 
   /* ========== COLOR: borders ========== */
   --border-subtle: light-dark(oklch(0.93 0.003 270), oklch(0.26 0.006 270));
@@ -92,7 +93,7 @@
     0 1px 3px light-dark(oklch(0 0 0 / 0.06), oklch(0 0 0 / 0.3));
   --shadow-lg: 0 0 0 1px var(--border-subtle), 0 16px 48px light-dark(oklch(0 0 0 / 0.16), oklch(0 0 0 / 0.55)),
     0 4px 12px light-dark(oklch(0 0 0 / 0.06), oklch(0 0 0 / 0.3));
-  --focus-ring: 0 0 0 2px var(--bg-canvas), 0 0 0 4px color-mix(in oklch, var(--accent) 55%, transparent);
+  --focus-ring: 0 0 0 2px var(--bg-canvas), 0 0 0 4px color-mix(in oklab, var(--accent) 55%, transparent);
 
   /* ========== LAYERS ========== */
   --z-sticky: 10;
@@ -200,12 +201,17 @@ svg {
 }
 
 ::selection {
-  background: color-mix(in oklch, var(--accent) 25%, transparent);
+  background: color-mix(in oklab, var(--accent) 25%, transparent);
 }
 
 * {
   scrollbar-width: thin;
   scrollbar-color: var(--border-strong) transparent;
+}
+
+/* One stroke for the whole icon set, overriding the attribute lucide renders. */
+.lucide {
+  stroke-width: 1.5;
 }
 
 /* Visually hidden but available to screen readers. */

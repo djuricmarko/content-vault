@@ -32,7 +32,7 @@ export function CreateCategoryButton({ variant = "primary" }: { variant?: "prima
 
   return (
     <Button variant={variant} onClick={() => openCategoryDialog()}>
-      <Plus size={15} aria-hidden="true" />
+      <Plus size={16} aria-hidden="true" />
       Create category
     </Button>
   );

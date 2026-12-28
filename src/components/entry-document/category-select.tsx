@@ -21,7 +21,7 @@ export function CategorySelect({ categories, value, onValueChange }: Props) {
       <Select.Trigger className={styles.categoryTrigger} aria-label={`Category: ${current.name}`}>
         <CategoryIcon name={current.icon} size={14} />
         <Select.Value />
-        <ChevronDown size={12} aria-hidden="true" className={styles.categoryChevron} />
+        <ChevronDown size={14} aria-hidden="true" className={styles.categoryChevron} />
       </Select.Trigger>
       <Select.Portal>
         <Select.Positioner sideOffset={6} align="start" alignItemWithTrigger={false} className={styles.selectPositioner}>

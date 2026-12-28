@@ -12,7 +12,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 2.25rem;
+  height: 2rem; /* centers the brand on the top bar */
   padding: 0 var(--space-xs) 0 var(--space-sm);
 }
 
@@ -22,7 +22,6 @@
   gap: var(--space-sm);
   min-width: 0;
   font-weight: var(--font-semibold);
-  letter-spacing: var(--tracking-tight);
   border-radius: var(--radius-md);
 }
 
@@ -41,8 +40,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 1.625rem;
-  height: 1.625rem;
+  width: 1.75rem;
+  height: 1.75rem;
   border: none;
   border-radius: var(--radius-md);
   background: transparent;
@@ -77,7 +76,7 @@
   gap: var(--space-sm);
   height: 2rem;
   margin-bottom: var(--space-xs);
-  padding: 0 var(--space-xs) 0 var(--space-sm);
+  padding: 0 var(--space-xs) 0 calc(var(--space-sm) - 1px); /* the border keeps the icon in the nav column */
   border: 1px solid var(--border-default);
   border-radius: var(--radius-md);
   background: var(--bg-elevated);
@@ -100,15 +99,19 @@
 .shortcut {
   display: inline-flex;
   gap: var(--space-2xs);
+
+  @media (hover: none) {
+    display: none;
+  }
 }
 
 .navItem {
   display: flex;
-  flex: 1;
+  flex: auto; /* not 1: a zero basis collapses the height in the column of quick actions */
   align-items: center;
   gap: var(--space-sm);
   min-width: 0;
-  height: 1.875rem;
+  height: 2rem;
   padding: 0 var(--space-sm);
   border-radius: var(--radius-md);
   color: var(--text-secondary);
@@ -129,6 +132,10 @@
     background: var(--bg-active);
     color: var(--text-primary);
     font-weight: var(--font-medium);
+
+    .count {
+      color: var(--text-secondary);
+    }
   }
 }
 
@@ -149,7 +156,7 @@
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: var(--space-2xs);
+  gap: var(--space-xs);
   min-height: 0;
   overflow-y: auto;
 }
@@ -158,7 +165,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 var(--space-xs) var(--space-xs) var(--space-sm);
+  padding: 0 var(--space-2xs) 0 var(--space-sm);
 }
 
 .sectionTitle {
@@ -202,12 +209,12 @@
 .itemMenuTrigger {
   position: absolute;
   top: 50%;
-  right: var(--space-xs);
+  right: var(--space-2xs);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 1.375rem;
-  height: 1.375rem;
+  width: 1.75rem;
+  height: 1.75rem;
   border: none;
   border-radius: var(--radius-sm);
   background: transparent;

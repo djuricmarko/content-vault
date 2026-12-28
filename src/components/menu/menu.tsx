@@ -33,7 +33,7 @@ export function MenuItem({ icon: Icon, destructive = false, children, className,
       className={`${styles.item} ${destructive ? styles.destructive : ""} ${(className as string) ?? ""}`}
       {...props}
     >
-      {Icon && <Icon size={15} aria-hidden="true" />}
+      {Icon && <Icon size={16} aria-hidden="true" />}
       {children}
     </Menu.Item>
   );

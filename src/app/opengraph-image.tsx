@@ -1,138 +1,80 @@
-import { ImageResponse } from 'next/og';
+import { ImageResponse } from "next/og";
+import { BookshelfSketch } from "@/components/bookshelf-sketch";
+import { Logo } from "@/components/logo";
+import { SITE_HEADLINE, SITE_NAME } from "@/lib/site";
 
-export const alt = 'Content Vault: Your writing, organized.';
+export const alt = `${SITE_NAME}: ${SITE_HEADLINE}`;
 export const size = { width: 1200, height: 630 };
-export const contentType = 'image/png';
+export const contentType = "image/png";
+
+const ink = "#17181b";
 
 export default function Image() {
   return new ImageResponse(
     (
-      <div
-        style={{
-          background: '#0f1117',
-          width: '100%',
-          height: '100%',
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          justifyContent: 'center',
-          fontFamily: 'ui-sans-serif, system-ui, sans-serif',
-          position: 'relative',
-          overflow: 'hidden',
-        }}
-      >
-        {/* Background glow */}
+      <div style={{ display: "flex", width: "100%", height: "100%", background: "#f3f4f6", color: ink }}>
         <div
           style={{
-            position: 'absolute',
-            top: '-200px',
-            right: '-200px',
-            width: '600px',
-            height: '600px',
-            borderRadius: '9999px',
-            background: 'radial-gradient(circle, rgba(88, 101, 242, 0.35) 0%, transparent 70%)',
-          }}
-        />
-        <div
-          style={{
-            position: 'absolute',
-            bottom: '-200px',
-            left: '-100px',
-            width: '500px',
-            height: '500px',
-            borderRadius: '9999px',
-            background: 'radial-gradient(circle, rgba(88, 101, 242, 0.2) 0%, transparent 70%)',
-          }}
-        />
-
-        {/* Icon */}
-        <div
-          style={{
-            width: '80px',
-            height: '80px',
-            borderRadius: '20px',
-            background: 'linear-gradient(135deg, #4f6df5 0%, #7c3aed 100%)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            marginBottom: '32px',
-            boxShadow: '0 0 60px rgba(79, 109, 245, 0.5)',
+            display: "flex",
+            flexDirection: "column",
+            justifyContent: "space-between",
+            width: 600,
+            padding: "72px 40px 72px 72px",
           }}
         >
-          <svg
-            width="44"
-            height="44"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="white"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <rect x="2" y="4" width="20" height="16" rx="2" />
-            <path d="M12 4v16" />
-            <path d="M2 12h4" />
-            <path d="M18 12h4" />
-          </svg>
-        </div>
-
-        {/* App name */}
-        <div
-          style={{
-            fontSize: '72px',
-            fontWeight: '700',
-            color: '#ffffff',
-            letterSpacing: '-2px',
-            marginBottom: '16px',
-            lineHeight: '1',
-          }}
-        >
-          Content Vault
-        </div>
-
-        {/* Tagline */}
-        <div
-          style={{
-            fontSize: '28px',
-            color: 'rgba(255,255,255,0.6)',
-            fontWeight: '400',
-            letterSpacing: '-0.5px',
-            textAlign: 'center',
-            maxWidth: '700px',
-          }}
-        >
-          Your writing, organized.
-        </div>
-
-        {/* Feature badges */}
-        <div
-          style={{
-            display: 'flex',
-            gap: '12px',
-            marginTop: '48px',
-          }}
-        >
-          {['Images & Rich Text', 'Smart Categories', 'Encrypted Vaults', 'Free Tier'].map((label) => (
+          <div style={{ display: "flex", alignItems: "center", gap: 16, fontSize: 28 }}>
             <div
-              key={label}
               style={{
-                background: 'rgba(255,255,255,0.08)',
-                border: '1px solid rgba(255,255,255,0.12)',
-                borderRadius: '100px',
-                padding: '8px 20px',
-                fontSize: '18px',
-                color: 'rgba(255,255,255,0.8)',
-                fontWeight: '500',
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                width: 48,
+                height: 48,
+                borderRadius: 13,
+                background: ink,
+                color: "#ffffff",
               }}
             >
-              {label}
+              <Logo size={26} />
             </div>
-          ))}
+            {SITE_NAME}
+          </div>
+          <div style={{ display: "flex", fontSize: 56, letterSpacing: -1.5, lineHeight: 1.15, textWrap: "balance" }}>{SITE_HEADLINE}</div>
+        </div>
+
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            gap: 24,
+            width: 528,
+            height: 510,
+            marginTop: 120,
+            padding: "40px 40px 0",
+            background: "#ffffff",
+            border: "1px solid #dcdee3",
+            borderBottomWidth: 0,
+            borderRadius: "16px 16px 0 0",
+          }}
+        >
+          <div style={{ display: "flex", fontSize: 28 }}>Walnut bookshelf for the hallway</div>
+          <div style={{ display: "flex", fontSize: 20, lineHeight: 1.5, color: "#55575d" }}>
+            Two shelves, 160 cm wide and 85 cm tall, so it fits under the window.
+          </div>
+          <div
+            style={{
+              display: "flex",
+              width: 446,
+              height: 249,
+              // Pixels: next/og resolves horizontal percentages against the height.
+              clipPath: "polygon(0px 0px, 446px 0px, 446px 209px, 406px 249px, 0px 249px)",
+            }}
+          >
+            <BookshelfSketch width={446} height={249} />
+          </div>
         </div>
       </div>
     ),
-    {
-      ...size,
-    },
+    size,
   );
 }

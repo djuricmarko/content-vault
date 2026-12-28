@@ -37,3 +37,7 @@ export function hasMeaningfulContent(html: string): boolean {
 export function withoutTrailingParagraphs(html: string): string {
   return html.replace(/(?:<p><\/p>)+$/, "");
 }
+
+export function formatEntryCount(count: number): string {
+  return `${count} ${count === 1 ? "entry" : "entries"}`;
+}

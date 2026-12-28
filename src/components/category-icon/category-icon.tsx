@@ -8,5 +8,5 @@ interface Props {
 }
 
 export function CategoryIcon({ name, size = 16, className }: Props) {
-  return createElement(getCategoryIcon(name), { size, className, "aria-hidden": true, strokeWidth: 1.75 });
+  return createElement(getCategoryIcon(name), { size, className, "aria-hidden": true });
 }

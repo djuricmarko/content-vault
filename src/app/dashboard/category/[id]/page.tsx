@@ -10,6 +10,7 @@ import { PageBody, PageHeader } from "@/components/page-header";
 import { getCategory } from "@/lib/data/categories";
 import { getEntries, parseEntrySort } from "@/lib/data/entries";
 import { ENTRIES_VIEW_COOKIE, parseEntriesView } from "@/lib/preferences";
+import { formatEntryCount } from "@/lib/text";
 
 interface Props {
   params: Promise<{ id: string }>;
@@ -47,7 +48,11 @@ export default async function CategoryPage({ params, searchParams }: Props) {
           </>
         }
       />
-      <PageBody title={category.name}>
+      <PageBody
+        title={category.name}
+        meta={entries.length > 0 ? formatEntryCount(entries.length) : undefined}
+        actions={entries.length > 0 && <EntriesToolbar sort={sort} view={view} />}
+      >
         {entries.length === 0 ? (
           <EmptyState
             icon={FilePlus2}
@@ -55,16 +60,13 @@ export default async function CategoryPage({ params, searchParams }: Props) {
             description="Entries you add to this category will show up here."
             action={
               <ButtonLink href={newEntryHref}>
-                <Plus size={15} aria-hidden="true" />
+                <Plus size={16} aria-hidden="true" />
                 New entry
               </ButtonLink>
             }
           />
         ) : (
-          <>
-            <EntriesToolbar count={entries.length} sort={sort} view={view} />
-            <EntryList entries={entries} view={view} showCategory={false} />
-          </>
+          <EntryList entries={entries} view={view} showCategory={false} />
         )}
       </PageBody>
     </>

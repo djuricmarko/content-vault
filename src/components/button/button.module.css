@@ -69,6 +69,15 @@
   }
 }
 
+/* Neutral when disabled: a faded accent still reads as an action. */
+.primary:disabled,
+.primary[data-disabled] {
+  background: var(--bg-active);
+  color: var(--text-tertiary);
+  box-shadow: none;
+  opacity: 1;
+}
+
 .secondary {
   background: var(--bg-elevated);
   border-color: var(--border-default);

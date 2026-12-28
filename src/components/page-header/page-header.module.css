@@ -9,7 +9,7 @@
   height: var(--topbar-height);
   padding: 0 var(--space-md) 0 var(--space-sm);
   border-bottom: 1px solid var(--border-subtle);
-  background: color-mix(in oklch, var(--bg-canvas) 88%, transparent);
+  background: color-mix(in oklab, var(--bg-canvas) 88%, transparent);
   backdrop-filter: blur(12px);
 
   @media (min-width: 768px) {
@@ -119,6 +119,7 @@
 
 .actions {
   display: flex;
+  margin-left: auto;
   flex-shrink: 0;
   align-items: center;
   gap: var(--space-xs);

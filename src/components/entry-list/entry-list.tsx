@@ -23,7 +23,7 @@ export function EntryList({ entries, view, showCategory = true }: Props) {
               <h3 className={styles.cardTitle}>{entry.title}</h3>
               <p className={styles.cardExcerpt}>{entry.excerpt || "No preview available"}</p>
               <div className={styles.cardMeta}>
-                {showCategory && <CategoryChip entry={entry} />}
+                {showCategory && <CategoryLabel entry={entry} />}
                 <Timestamp date={entry.updatedAt} />
               </div>
             </Link>
@@ -44,7 +44,7 @@ export function EntryList({ entries, view, showCategory = true }: Props) {
               <span className={styles.rowTitle}>{entry.title}</span>
               {entry.excerpt && <span className={styles.rowExcerpt}>{entry.excerpt}</span>}
             </span>
-            {showCategory && <CategoryChip entry={entry} />}
+            {showCategory && <CategoryLabel entry={entry} />}
             <Timestamp date={entry.updatedAt} />
           </Link>
           <EntryActions entryId={entry.id} title={entry.title} className={styles.rowActions} />
@@ -54,10 +54,10 @@ export function EntryList({ entries, view, showCategory = true }: Props) {
   );
 }
 
-function CategoryChip({ entry }: { entry: EntrySummary }) {
+function CategoryLabel({ entry }: { entry: EntrySummary }) {
   return (
-    <span className={styles.chip}>
-      <CategoryIcon name={entry.categoryIcon} size={12} />
+    <span className={styles.category}>
+      <CategoryIcon name={entry.categoryIcon} size={14} />
       <span>{entry.categoryName}</span>
     </span>
   );

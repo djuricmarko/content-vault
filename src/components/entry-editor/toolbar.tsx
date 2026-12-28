@@ -145,7 +145,7 @@ export function Toolbar({ editor }: { editor: Editor }) {
           >
             <activeBlock.icon size={16} aria-hidden="true" />
             <span className={styles.blockLabel}>{activeBlock.label}</span>
-            <ChevronDown size={12} aria-hidden="true" />
+            <ChevronDown size={14} aria-hidden="true" />
           </Menu.Trigger>
           <MenuContent>
             {blockTypes.map((type) => (

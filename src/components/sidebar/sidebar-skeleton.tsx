@@ -9,12 +9,12 @@ export function SidebarSkeleton() {
       </div>
       <div className={styles.quickActions}>
         <Skeleton height="2rem" radius="var(--radius-md)" />
-        <Skeleton width="70%" height="1rem" />
-        <Skeleton width="60%" height="1rem" />
+        <Skeleton height="2rem" radius="var(--radius-md)" />
+        <Skeleton height="2rem" radius="var(--radius-md)" />
       </div>
       <div className={styles.section}>
         {Array.from({ length: 5 }, (_, index) => (
-          <Skeleton key={index} width={`${80 - index * 8}%`} height="1rem" />
+          <Skeleton key={index} height="2rem" radius="var(--radius-md)" />
         ))}
       </div>
     </div>
